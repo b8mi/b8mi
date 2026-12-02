@@ -557,9 +557,9 @@ def draw_snake_icon(parts):
     cells = [
         (1, 1), (2, 1), (3, 1), (4, 1), (5, 1),
         (1, 2), (1, 3),
-        (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (6, 4),
-        (6, 5), (6, 6),
-        (1, 7), (2, 7), (3, 7), (4, 7), (5, 7), (6, 7),
+        (1, 4), (2, 4), (3, 4), (4, 4),
+        (4, 5), (4, 6),
+        (1, 7), (2, 7), (3, 7), (4, 7), (5, 7),
     ]
     parts.append('<g shape-rendering="crispEdges">')
     for cx, cy in cells:
@@ -569,6 +569,72 @@ def draw_snake_icon(parts):
     parts.append(rect(x0 + 7 * step + 2, y0 + 1 * step + 2, 4, 4, '#ff8a92'))
     parts.append(rect(x0 + 5 * step + 5, y0 + 1 * step + 2, 2, 2, '#0b203d'))
     parts.append('</g>')
+
+
+
+FISH_DESIGNS = {
+    'orange': {
+        'pixels': [
+            '...F......',
+            'T.TOHO....',
+            'TTtOOSGOEW',
+            'T.TOOOS...',
+            '...FF.....',
+        ],
+        'colors': {
+            'T': '#c65b21', 't': '#f3a04a', 'O': '#ee8a2f', 'H': '#ffc66f',
+            'S': '#bd5625', 'F': '#df7027', 'G': '#a94b23', 'E': '#081321', 'W': '#fff1d4',
+        },
+    },
+    'blue': {
+        'pixels': [
+            '...FF.....',
+            'T..HBBS...',
+            'TTtBBBGGEW',
+            'T..BBBBS..',
+            '...FFF....',
+        ],
+        'colors': {
+            'T': '#145aa6', 't': '#62b7f3', 'B': '#2d8fe3', 'H': '#a6e5ff',
+            'S': '#164b8a', 'F': '#2673c5', 'G': '#17477f', 'E': '#071a2d', 'W': '#effcff',
+        },
+    },
+    'purple': {
+        'pixels': [
+            '..FFF.....',
+            'T.PHPP....',
+            'TTtPPGPEW.',
+            'T.PPPPS...',
+            '..FFFF....',
+        ],
+        'colors': {
+            'T': '#592a91', 't': '#b17be8', 'P': '#9255cf', 'H': '#d9b3ff',
+            'S': '#53247f', 'F': '#7841b4', 'G': '#4d247b', 'E': '#0c1022', 'W': '#fff2ff',
+        },
+    },
+}
+
+
+def draw_fish_sprite(parts, x, y, design, facing='right', scale=1):
+    sprite = FISH_DESIGNS[design]
+    width = len(sprite['pixels'][0])
+    for row, line in enumerate(sprite['pixels']):
+        for column, pixel in enumerate(line):
+            if pixel == '.':
+                continue
+            px = column if facing == 'right' else width - 1 - column
+            parts.append(rect(x + px * scale, y + row * scale, scale, scale, sprite['colors'][pixel]))
+
+
+def fish_showcase():
+    parts = [rect(0.5, 0.5, 219, 41, PANEL, f'rx="2" stroke="{EDGE}"')]
+    cards = [(7, 40, 'orange', 'ORANGE'), (77, 110, 'blue', 'BLUE'), (147, 180, 'purple', 'PURPLE')]
+    for left, center, design, label in cards:
+        parts.append(rect(left, 3, 66, 36, '#0b203d', f'rx="2" stroke="{EDGE}"'))
+        draw_fish_sprite(parts, center - 15, 6, design, 'right', 3)
+        parts.append(pixel_text(center, 36, label, 2.8, MUTED, 'text-anchor="middle"'))
+    body = '<g transform="scale(4)" shape-rendering="crispEdges">' + ''.join(parts) + '</g>'
+    write('fish-showcase.svg', svg(880, 168, 'Three new shaded pixel-art aquarium fish in orange, blue and purple', body))
 
 
 def room(data):
@@ -647,11 +713,11 @@ def room(data):
         if column % 4 == 0:
             parts.append(rect(132 + column, top, 1, 1, '#92917a'))
 
-    fish_colors = ['#7feaff', '#f4bd79', '#82a9f5']
+    fish_designs = ['orange', 'blue', 'purple']
     fish_starts = [(142, 56), (159, 61), (175, 66)]
     lane_ranges = [(54, 58), (59, 63), (64, 68)]
     fish_css = []
-    for index, ((start_x, start_y), color, lane) in enumerate(zip(fish_starts, fish_colors, lane_ranges)):
+    for index, ((start_x, start_y), design, lane) in enumerate(zip(fish_starts, fish_designs, lane_ranges)):
         route = [(start_x, start_y)]
         for _ in range(5):
             previous = route[-1]
@@ -695,10 +761,10 @@ def room(data):
         fish_css.append(f'@keyframes {right_name}{{{"".join(right_rules)}}}.fish-right-{index}{{animation:{right_name} {total:.3f}s steps(1,end) -{phase:.3f}s infinite}}')
         parts.append(f'<g class="fish fish-{index}">')
         parts.append(f'<g class="fish-left-{index}" shape-rendering="crispEdges">')
-        parts += [rect(start_x + 7, start_y + 1, 2, 3, color), rect(start_x + 3, start_y + 1, 4, 3, color), rect(start_x, start_y, 3, 5, color), rect(start_x + 1, start_y + 1, 1, 1, '#0b203d')]
+        draw_fish_sprite(parts, start_x, start_y, design, 'left')
         parts.append('</g>')
         parts.append(f'<g class="fish-right-{index}" shape-rendering="crispEdges">')
-        parts += [rect(start_x, start_y + 1, 2, 3, color), rect(start_x + 2, start_y + 1, 4, 3, color), rect(start_x + 6, start_y, 3, 5, color), rect(start_x + 7, start_y + 1, 1, 1, '#0b203d')]
+        draw_fish_sprite(parts, start_x, start_y, design, 'right')
         parts.append('</g></g>')
 
     for index, y in enumerate([67, 63, 60, 56, 65, 59, 54]):
@@ -710,7 +776,7 @@ def room(data):
     meteor_css = '@keyframes meteor-ltr{0%{transform:translate(-8px,33px);opacity:0}0.2%{opacity:1}1.1%{transform:translate(38px,21px);opacity:1}2.2%{transform:translate(92px,14px);opacity:1}3.3%{transform:translate(152px,18px);opacity:1}4.6%{transform:translate(228px,34px);opacity:1}4.8%,100%{transform:translate(228px,34px);opacity:0}}@keyframes meteor-rtl{0%{transform:translate(228px,34px);opacity:0}0.2%{opacity:1}1.1%{transform:translate(176px,20px);opacity:1}2.2%{transform:translate(122px,13px);opacity:1}3.3%{transform:translate(62px,17px);opacity:1}4.6%{transform:translate(-8px,32px);opacity:1}4.8%,100%{transform:translate(-8px,32px);opacity:0}}.meteor{opacity:0}.meteor-ltr{animation:meteor-ltr 30s linear 3s infinite}.meteor-rtl{animation:meteor-rtl 30s linear 18s infinite}'
     css = '.blink{animation:cursor 1s steps(1) infinite}.bubble{animation:bubble 4s linear infinite}@keyframes cursor{50%{opacity:0}}@keyframes bubble{to{transform:translateY(-20px);opacity:0}}' + meteor_css + ''.join(flicker_css) + ''.join(fish_css)
     body = definitions + '<g transform="scale(4)" shape-rendering="crispEdges">' + ''.join(parts) + '</g>'
-    write('room.svg', svg(880, 448, 'Midnight pixel-art workstation, city skyline and aquarium with moving fish and shooting stars', body, css))
+    write('room.svg', svg(880, 448, 'Midnight pixel-art workstation and aquarium with orange, blue and purple fish', body, css))
 
 
 def card(slot_name, repo):
@@ -792,7 +858,10 @@ def write_readme(data):
     featured = data.get('featured', [])[:4]
     lines = [
         '<p align="center">',
-        f"  <img src=\"assets/room.svg?v={version}\" width=\"100%\" alt=\"3zm's midnight pixel-art workstation and aquarium\">",
+        f"  <img src=\"assets/room.svg?v={version}\" width=\"100%\" alt=\"3zm's pixel-art workstation and aquarium with orange, blue and purple fish\">",
+        '</p>', '',
+        '<p align="center">',
+        f'  <img src="assets/fish-showcase.svg?v={version}" width="100%" alt="Three shaded pixel-art fish designs in orange, blue and purple">',
         '</p>', '',
         '<p align="center">',
         f'  <img src="assets/intro.svg?v={version}" width="100%" alt="I build software, games and tools that make things a little easier">',
@@ -815,6 +884,7 @@ def write_readme(data):
 
 def render(data):
     room(data)
+    fish_showcase()
     intro()
     projects_heading()
     stats(data)
