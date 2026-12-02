@@ -18,7 +18,7 @@ ASSETS = ROOT / 'assets'
 USER = os.environ.get('PROFILE_USER', 'b8mi')
 CUSTOM_PROJECT_STYLES = {
     'python-pdf-toolkits': ('Five offline PDF utilities for merging, cropping, compression and conversion.', 'pdf'),
-    'misba7aty': ('A lightweight Arabic dhikr counter with progress tracking.', 'beads'),
+    'snakegame': ('A pixel-style Snake game with grid movement and apple collection.', 'snake'),
     'media_converter': ('Offline audio and video conversion using Python and FFmpeg.', 'media'),
     'mathstools': ('Interactive graphing, geometry, matrices and mathematics tools.', 'math'),
 }
@@ -90,6 +90,7 @@ ICONS = {
     'beads': ['000111000', '001000100', '010000010', '100000001', '100000001', '100000001', '010000010', '001010100', '000111000'],
     'media': ['111111111', '122222221', '120222221', '120022221', '120002221', '120022221', '120222221', '122222221', '111111111'],
     'math': ['100000001', '100000010', '100000100', '100001000', '111111111', '100100000', '101000000', '110000000', '111111111'],
+    'snake': [],
 }
 
 
@@ -334,8 +335,8 @@ def choose_icon(repo):
         return 'pdf'
     if any(k in text for k in ['math', 'graph', 'matrix', 'geometry', 'calc']):
         return 'math'
-    if any(k in text for k in ['misba', 'tasb', 'dhikr', 'bead', 'zikr']):
-        return 'beads'
+    if any(k in text for k in ['snake', 'apple', 'grid']):
+        return 'snake'
     return 'media'
 
 
@@ -382,7 +383,7 @@ def fetch():
                 pinned.append(repo)
     if not pinned:
         # fallback to the old preferred repos if GraphQL is unavailable
-        fallback_names = ['Python-PDF-Toolkits', 'MISBA7ATY', 'Media_Converter', 'MathsTools']
+        fallback_names = ['Python-PDF-Toolkits', 'SnakeGame', 'Media_Converter', 'MathsTools']
         for name in fallback_names:
             repo = by_name.get(name.casefold())
             if repo:
@@ -442,6 +443,14 @@ def fetch():
             prs = search_count(pr_query, token)
         except Exception:
             prs = None
+
+    preferred_featured = []
+    for name in ['Python-PDF-Toolkits', 'SnakeGame', 'Media_Converter', 'MathsTools']:
+        repo = by_name.get(name.casefold())
+        if repo:
+            preferred_featured.append(resolve_featured(repo))
+    if preferred_featured:
+        pinned = preferred_featured
 
     total_stars = sum(repo['stargazers_count'] for repo in repos)
     return {
@@ -538,6 +547,27 @@ def draw_beads_icon(parts):
         for col, value in enumerate(line):
             if value != '0':
                 parts.append(rect(icon_x + col * 8, 35 + row * 8, 8, 8, colors.get(value, BLUE)))
+    parts.append('</g>')
+
+def draw_snake_icon(parts):
+    x0, y0, step = 23, 31, 8
+    body = BLUE
+    shade = '#205676'
+    apple = '#ff4d5c'
+    cells = [
+        (1, 1), (2, 1), (3, 1), (4, 1), (5, 1),
+        (1, 2), (1, 3),
+        (1, 4), (2, 4), (3, 4), (4, 4),
+        (4, 5), (4, 6),
+        (1, 7), (2, 7), (3, 7), (4, 7), (5, 7),
+    ]
+    parts.append('<g shape-rendering="crispEdges">')
+    for cx, cy in cells:
+        parts.append(rect(x0 + cx * step, y0 + cy * step, 8, 8, body))
+        parts.append(rect(x0 + cx * step + 2, y0 + cy * step + 2, 4, 4, shade))
+    parts.append(rect(x0 + 7 * step, y0 + 1 * step, 8, 8, apple))
+    parts.append(rect(x0 + 7 * step + 2, y0 + 1 * step + 2, 4, 4, '#ff8a92'))
+    parts.append(rect(x0 + 5 * step + 5, y0 + 1 * step + 2, 2, 2, '#0b203d'))
     parts.append('</g>')
 
 
@@ -692,6 +722,8 @@ def card(slot_name, repo):
         draw_math_icon(parts)
     elif icon == 'beads':
         draw_beads_icon(parts)
+    elif icon == 'snake':
+        draw_snake_icon(parts)
     else:
         icon_x = 19 if icon == 'pdf' else 27
         parts.append('<g shape-rendering="crispEdges">')
@@ -795,7 +827,7 @@ def render(data):
 def seed_data():
     featured = [
         {'name': 'Python-PDF-Toolkits', 'description': 'Five offline PDF utilities for merging, cropping, compression and conversion.', 'language': 'Python', 'stargazers_count': 24, 'html_url': 'https://github.com/b8mi/Python-PDF-Toolkits', 'icon': 'pdf'},
-        {'name': 'MISBA7ATY', 'description': 'A lightweight Arabic dhikr counter with progress tracking.', 'language': 'Python', 'stargazers_count': 8, 'html_url': 'https://github.com/b8mi/MISBA7ATY', 'icon': 'beads'},
+        {'name': 'SnakeGame', 'description': 'A pixel-style Snake game with grid movement and apple collection.', 'language': 'Python', 'stargazers_count': 8, 'html_url': 'https://github.com/b8mi/SnakeGame', 'icon': 'snake'},
         {'name': 'Media_Converter', 'description': 'Offline audio and video conversion using Python and FFmpeg.', 'language': 'Python', 'stargazers_count': 23, 'html_url': 'https://github.com/b8mi/Media_Converter', 'icon': 'media'},
         {'name': 'MathsTools', 'description': 'Interactive graphing, geometry, matrices and mathematics tools.', 'language': 'Python', 'stargazers_count': 20, 'html_url': 'https://github.com/b8mi/MathsTools', 'icon': 'math'},
     ]
