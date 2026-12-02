@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://github.com/b8mi/Python-PDF-Toolkits"><img src="assets/featured-1.svg?v=20261202124252" width="49%" alt="Python-PDF-Toolkits"></a>
-  <a href="https://github.com/b8mi/SnakeGame"><img src="assets/featured-2.svg?v=20261202124252" width="49%" alt="SnakeGame"></a>
+  <a href="https://github.com/b8mi/SnakeGame"><img src="assets/featured-2.svg?v=20261202125053" width="49%" alt="SnakeGame"></a>
   <a href="https://github.com/b8mi/Media_Converter"><img src="assets/featured-3.svg?v=20261202124252" width="49%" alt="Media_Converter"></a>
   <a href="https://github.com/b8mi/MathsTools"><img src="assets/featured-4.svg?v=20261202124252" width="49%" alt="MathsTools"></a>
 </p>
