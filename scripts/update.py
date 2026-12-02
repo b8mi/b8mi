@@ -93,6 +93,66 @@ ICONS = {
     'snake': [],
 }
 
+FISH_DESIGNS = {
+    'orange': {
+        'pixels': [
+            '...F......',
+            'T.TOLO....',
+            'TTHOOGgOEW',
+            'T.TOOOG...',
+            '...FF.....',
+        ],
+        'colors': {
+            'F': '#df7027',
+            'T': '#c65b21',
+            'O': '#ee8a2f',
+            'L': '#ffc66f',
+            'H': '#f3a04a',
+            'G': '#bd5625',
+            'g': '#a94b23',
+            'E': '#081321',
+            'W': '#fff1d4',
+        },
+    },
+    'blue': {
+        'pixels': [
+            'T..WBBt...',
+            'TTHBBBddEV',
+            'T..BBBBt..',
+        ],
+        'colors': {
+            'T': '#145aa6',
+            'W': '#a6e5ff',
+            'B': '#2d8fe3',
+            't': '#164b8a',
+            'H': '#62b7f3',
+            'd': '#17477f',
+            'E': '#071a2d',
+            'V': '#effcff',
+        },
+    },
+    'purple': {
+        'pixels': [
+            '..ppp....',
+            'T.PWPP...',
+            'TTHPPgPEV',
+            'T.PPPPq..',
+            '..pppp...',
+        ],
+        'colors': {
+            'p': '#7841b4',
+            'T': '#592a91',
+            'P': '#9255cf',
+            'W': '#d9b3ff',
+            'H': '#b17be8',
+            'g': '#4d247b',
+            'E': '#0c1022',
+            'V': '#fff2ff',
+            'q': '#53247f',
+        },
+    },
+}
+
 
 class ContributionParser(HTMLParser):
     def __init__(self):
@@ -571,70 +631,36 @@ def draw_snake_icon(parts):
     parts.append('</g>')
 
 
-
-FISH_DESIGNS = {
-    'orange': {
-        'pixels': [
-            '...F......',
-            'T.TOHO....',
-            'TTtOOSGOEW',
-            'T.TOOOS...',
-            '...FF.....',
-        ],
-        'colors': {
-            'T': '#c65b21', 't': '#f3a04a', 'O': '#ee8a2f', 'H': '#ffc66f',
-            'S': '#bd5625', 'F': '#df7027', 'G': '#a94b23', 'E': '#081321', 'W': '#fff1d4',
-        },
-    },
-    'blue': {
-        'pixels': [
-            '...FF.....',
-            'T..HBBS...',
-            'TTtBBBGGEW',
-            'T..BBBBS..',
-            '...FFF....',
-        ],
-        'colors': {
-            'T': '#145aa6', 't': '#62b7f3', 'B': '#2d8fe3', 'H': '#a6e5ff',
-            'S': '#164b8a', 'F': '#2673c5', 'G': '#17477f', 'E': '#071a2d', 'W': '#effcff',
-        },
-    },
-    'purple': {
-        'pixels': [
-            '..FFF.....',
-            'T.PHPP....',
-            'TTtPPGPEW.',
-            'T.PPPPS...',
-            '..FFFF....',
-        ],
-        'colors': {
-            'T': '#592a91', 't': '#b17be8', 'P': '#9255cf', 'H': '#d9b3ff',
-            'S': '#53247f', 'F': '#7841b4', 'G': '#4d247b', 'E': '#0c1022', 'W': '#fff2ff',
-        },
-    },
-}
-
-
 def draw_fish_sprite(parts, x, y, design, facing='right', scale=1):
     sprite = FISH_DESIGNS[design]
-    width = len(sprite['pixels'][0])
+    width = max(len(line) for line in sprite['pixels'])
     for row, line in enumerate(sprite['pixels']):
         for column, pixel in enumerate(line):
             if pixel == '.':
                 continue
-            px = column if facing == 'right' else width - 1 - column
-            parts.append(rect(x + px * scale, y + row * scale, scale, scale, sprite['colors'][pixel]))
+            draw_column = column if facing == 'right' else width - column - 1
+            parts.append(rect(x + draw_column * scale, y + row * scale, scale, scale, sprite['colors'][pixel]))
+
 
 
 def fish_showcase():
-    parts = [rect(0.5, 0.5, 219, 41, PANEL, f'rx="2" stroke="{EDGE}"')]
-    cards = [(7, 40, 'orange', 'ORANGE'), (77, 110, 'blue', 'BLUE'), (147, 180, 'purple', 'PURPLE')]
-    for left, center, design, label in cards:
-        parts.append(rect(left, 3, 66, 36, '#0b203d', f'rx="2" stroke="{EDGE}"'))
-        draw_fish_sprite(parts, center - 15, 6, design, 'right', 3)
-        parts.append(pixel_text(center, 36, label, 2.8, MUTED, 'text-anchor="middle"'))
-    body = '<g transform="scale(4)" shape-rendering="crispEdges">' + ''.join(parts) + '</g>'
-    write('fish-showcase.svg', svg(880, 168, 'Three new shaded pixel-art aquarium fish in orange, blue and purple', body))
+    parts = [rect(0, 0, 880, 168, '#071321')]
+    cards = [
+        (10, 'orange', 'ORANGE FISH'),
+        (300, 'blue', 'BLUE FISH'),
+        (590, 'purple', 'PURPLE FISH'),
+    ]
+    for x, design, label in cards:
+        parts.append(rect(x, 8, 280, 152, PANEL, f'rx="8" stroke="{EDGE}"'))
+        parts.append(rect(x + 1, 9, 278, 150, 'none', 'rx="7" stroke="#17344b"'))
+        fish_width = max(len(line) for line in FISH_DESIGNS[design]['pixels'])
+        fish_height = len(FISH_DESIGNS[design]['pixels'])
+        fish_scale = 10
+        fish_x = x + (280 - fish_width * fish_scale) // 2
+        fish_y = 54 + (50 - fish_height * fish_scale) // 2
+        draw_fish_sprite(parts, fish_x, fish_y, design, 'right', fish_scale)
+        parts.append(pixel_text(x + 140, 139, label, 10, ICE, 'text-anchor="middle"'))
+    write('fish-showcase.svg', svg(880, 168, 'Three distinct shaded pixel-art fish designs in orange, blue and purple', ''.join(parts)))
 
 
 def room(data):
@@ -776,7 +802,7 @@ def room(data):
     meteor_css = '@keyframes meteor-ltr{0%{transform:translate(-8px,33px);opacity:0}0.2%{opacity:1}1.1%{transform:translate(38px,21px);opacity:1}2.2%{transform:translate(92px,14px);opacity:1}3.3%{transform:translate(152px,18px);opacity:1}4.6%{transform:translate(228px,34px);opacity:1}4.8%,100%{transform:translate(228px,34px);opacity:0}}@keyframes meteor-rtl{0%{transform:translate(228px,34px);opacity:0}0.2%{opacity:1}1.1%{transform:translate(176px,20px);opacity:1}2.2%{transform:translate(122px,13px);opacity:1}3.3%{transform:translate(62px,17px);opacity:1}4.6%{transform:translate(-8px,32px);opacity:1}4.8%,100%{transform:translate(-8px,32px);opacity:0}}.meteor{opacity:0}.meteor-ltr{animation:meteor-ltr 30s linear 3s infinite}.meteor-rtl{animation:meteor-rtl 30s linear 18s infinite}'
     css = '.blink{animation:cursor 1s steps(1) infinite}.bubble{animation:bubble 4s linear infinite}@keyframes cursor{50%{opacity:0}}@keyframes bubble{to{transform:translateY(-20px);opacity:0}}' + meteor_css + ''.join(flicker_css) + ''.join(fish_css)
     body = definitions + '<g transform="scale(4)" shape-rendering="crispEdges">' + ''.join(parts) + '</g>'
-    write('room.svg', svg(880, 448, 'Midnight pixel-art workstation and aquarium with orange, blue and purple fish', body, css))
+    write('room.svg', svg(880, 448, 'Midnight pixel-art workstation, city skyline and aquarium with moving fish and shooting stars', body, css))
 
 
 def card(slot_name, repo):
@@ -858,13 +884,13 @@ def write_readme(data):
     featured = data.get('featured', [])[:4]
     lines = [
         '<p align="center">',
-        f"  <img src=\"assets/room.svg?v={version}\" width=\"100%\" alt=\"3zm's pixel-art workstation and aquarium with orange, blue and purple fish\">",
-        '</p>', '',
-        '<p align="center">',
-        f'  <img src="assets/fish-showcase.svg?v={version}" width="100%" alt="Three shaded pixel-art fish designs in orange, blue and purple">',
+        f"  <img src=\"assets/room.svg?v={version}\" width=\"100%\" alt=\"3zm's midnight pixel-art workstation and aquarium\">",
         '</p>', '',
         '<p align="center">',
         f'  <img src="assets/intro.svg?v={version}" width="100%" alt="I build software, games and tools that make things a little easier">',
+        '</p>', '',
+        '<p align="center">',
+        f'  <img src="assets/fish-showcase.svg?v={version}" width="100%" alt="Three distinct pixel-art fish designs in orange, blue and purple">',
         '</p>', '',
         '<p align="center">',
         f'  <img src="assets/stats.svg?v={version}" width="100%" alt="Live GitHub statistics">',
@@ -884,8 +910,8 @@ def write_readme(data):
 
 def render(data):
     room(data)
-    fish_showcase()
     intro()
+    fish_showcase()
     projects_heading()
     stats(data)
     featured = data.get('featured', [])[:4]
