@@ -641,28 +641,6 @@ def draw_fish_sprite(parts, x, y, design, facing='right', scale=1):
             draw_column = column if facing == 'right' else width - column - 1
             parts.append(rect(x + draw_column * scale, y + row * scale, scale, scale, sprite['colors'][pixel]))
 
-
-
-def fish_showcase():
-    parts = [rect(0, 0, 880, 168, '#071321')]
-    cards = [
-        (10, 'orange', 'ORANGE FISH'),
-        (300, 'blue', 'BLUE FISH'),
-        (590, 'purple', 'PURPLE FISH'),
-    ]
-    for x, design, label in cards:
-        parts.append(rect(x, 8, 280, 152, PANEL, f'rx="8" stroke="{EDGE}"'))
-        parts.append(rect(x + 1, 9, 278, 150, 'none', 'rx="7" stroke="#17344b"'))
-        fish_width = max(len(line) for line in FISH_DESIGNS[design]['pixels'])
-        fish_height = len(FISH_DESIGNS[design]['pixels'])
-        fish_scale = 10
-        fish_x = x + (280 - fish_width * fish_scale) // 2
-        fish_y = 54 + (50 - fish_height * fish_scale) // 2
-        draw_fish_sprite(parts, fish_x, fish_y, design, 'right', fish_scale)
-        parts.append(pixel_text(x + 140, 139, label, 10, ICE, 'text-anchor="middle"'))
-    write('fish-showcase.svg', svg(880, 168, 'Three distinct shaded pixel-art fish designs in orange, blue and purple', ''.join(parts)))
-
-
 def room(data):
     rng = random.Random(91)
     fish_rng = random.Random(time.time_ns())
@@ -911,7 +889,6 @@ def write_readme(data):
 def render(data):
     room(data)
     intro()
-    fish_showcase()
     projects_heading()
     stats(data)
     featured = data.get('featured', [])[:4]
