@@ -93,6 +93,7 @@ ICONS = {
     'snake': [],
 }
 
+
 FISH_DESIGNS = {
     'orange': {
         'pixels': [
@@ -152,7 +153,6 @@ FISH_DESIGNS = {
         },
     },
 }
-
 
 class ContributionParser(HTMLParser):
     def __init__(self):
@@ -617,9 +617,9 @@ def draw_snake_icon(parts):
     cells = [
         (1, 1), (2, 1), (3, 1), (4, 1), (5, 1),
         (1, 2), (1, 3),
-        (1, 4), (2, 4), (3, 4), (4, 4),
-        (4, 5), (4, 6),
-        (1, 7), (2, 7), (3, 7), (4, 7), (5, 7),
+        (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (6, 4),
+        (6, 5), (6, 6),
+        (1, 7), (2, 7), (3, 7), (4, 7), (5, 7), (6, 7),
     ]
     parts.append('<g shape-rendering="crispEdges">')
     for cx, cy in cells:
@@ -630,7 +630,6 @@ def draw_snake_icon(parts):
     parts.append(rect(x0 + 5 * step + 5, y0 + 1 * step + 2, 2, 2, '#0b203d'))
     parts.append('</g>')
 
-
 def draw_fish_sprite(parts, x, y, design, facing='right', scale=1):
     sprite = FISH_DESIGNS[design]
     width = max(len(line) for line in sprite['pixels'])
@@ -640,6 +639,7 @@ def draw_fish_sprite(parts, x, y, design, facing='right', scale=1):
                 continue
             draw_column = column if facing == 'right' else width - column - 1
             parts.append(rect(x + draw_column * scale, y + row * scale, scale, scale, sprite['colors'][pixel]))
+
 
 def room(data):
     rng = random.Random(91)
@@ -725,10 +725,10 @@ def room(data):
         route = [(start_x, start_y)]
         for _ in range(5):
             previous = route[-1]
-            target_x = max(138, min(184, round(fish_rng.gauss(160, 9))))
+            target_x = max(136, min(181, round(fish_rng.gauss(160, 9))))
             if abs(target_x - previous[0]) < 8:
                 target_x = previous[0] + (10 if target_x <= previous[0] else -10)
-            target_x = max(138, min(184, target_x))
+            target_x = max(136, min(181, target_x))
             target_y = fish_rng.randint(lane[0], lane[1])
             route.append((target_x, target_y))
         route.append((start_x, start_y))
