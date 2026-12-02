@@ -93,7 +93,6 @@ ICONS = {
     'snake': [],
 }
 
-
 FISH_DESIGNS = {
     'orange': {
         'pixels': [
@@ -153,6 +152,8 @@ FISH_DESIGNS = {
         },
     },
 }
+
+
 
 class ContributionParser(HTMLParser):
     def __init__(self):
