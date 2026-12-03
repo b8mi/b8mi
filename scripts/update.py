@@ -97,7 +97,7 @@ FISH_DESIGNS = {
     'orange': {
         'pixels': [
             '...F......',
-            'T.TOLO....',
+            'T.TOLOOO..',
             'TTHOOGgOEW',
             'T.TOOOG...',
             '...FF.....',
@@ -815,12 +815,12 @@ def card(slot_name, repo):
 
 def intro():
     now = datetime.now(timezone(timedelta(hours=3)))
-    stamp = now.strftime('LAST UPDATE ON %Y:%m:%d AT (%H:%M:%S) KSA')
+    stamp = now.strftime('LAST UPDATE ON %Y:%m:%d AT (%H:%M:%S) KSA/Riyadh')
 
     parts = [
         pixel_text(440, 28, 'I BUILD SOFTWARE, GAMES AND TOOLS THAT MAKE THINGS A LITTLE EASIER.', 10, WHITE, 'text-anchor="middle"'),
         pixel_text(440, 49, 'DONT FORGET TO STAR MY REPOSITORIES!', 9, ICE, 'text-anchor="middle"'),
-        pixel_text(440, 70, stamp, 7, '#027FA2', 'text-anchor="middle"')
+        pixel_text(440, 70, stamp, 7, '#a21e02', 'text-anchor="middle"')
     ]
 
     write('intro.svg', svg(880, 82, 'Pixel-art introduction', ''.join(parts)))
