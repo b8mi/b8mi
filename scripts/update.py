@@ -814,8 +814,18 @@ def card(slot_name, repo):
 
 
 def intro():
-    parts = [pixel_text(440, 28, 'I BUILD SOFTWARE, GAMES AND TOOLS THAT MAKE THINGS A LITTLE EASIER.', 10, WHITE, 'text-anchor="middle"'), pixel_text(440, 49, 'STAR A REPOSITORY IF YOU FIND IT USEFUL.', 9, ICE, 'text-anchor="middle"')]
-    write('intro.svg', svg(880, 62, 'Pixel-art introduction', ''.join(parts)))
+    from zoneinfo import ZoneInfo
+
+    now = datetime.now(ZoneInfo('Asia/Riyadh'))
+    stamp = now.strftime('LAST UPDATE ON %Y:%m:%d AT (%H:%M:%S) ASIA/RIYADH')
+
+    parts = [
+        pixel_text(440, 28, 'I BUILD SOFTWARE, GAMES AND TOOLS THAT MAKE THINGS A LITTLE EASIER.', 10, WHITE, 'text-anchor="middle"'),
+        pixel_text(440, 49, 'DONT FORGET TO STAR MY REPOSITORIES!', 9, ICE, 'text-anchor="middle"'),
+        pixel_text(440, 70, stamp, 7, '#3a7180', 'text-anchor="middle"')
+    ]
+
+    write('intro.svg', svg(880, 82, 'Pixel-art introduction', ''.join(parts)))
 
 
 
@@ -904,11 +914,11 @@ def seed_data():
     ]
     return {
         'name': USER,
-        'repos': 12,
-        'stars': 90,
+        'repos': 1,
+        'stars': 1,
         'commits': None,
         'prs': None,
-        'contributions': 273,
+        'contributions': 1,
         'total': None,
         'current': None,
         'best': None,
@@ -916,7 +926,7 @@ def seed_data():
         'levels': {},
         'featured': featured,
         'pinned_count': len(featured),
-        'date': '2026-11-26',
+        'date': '2026-11-11',
         'year': 2026,
         'synced': 'PROFILE SNAPSHOT',
         'cache_version': datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S'),
